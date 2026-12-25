@@ -9,7 +9,7 @@ import { HOUSES, palms, PLAZA, POSTS, STREET_Y, type House } from '../lib/layout
 import { glowMaterial, voxelMaterial } from '../lib/materials'
 import {
   buildBahayNaBato, buildBarangayHouse, buildDog, buildHoop, buildJeepney, buildKubo, buildLabel, buildPalm, buildParol, buildPerson, buildPost,
-  buildSorbetes, buildStore, buildTricycle, BULB_COLORS, POST_TOP,
+  buildSorbetes, buildStore, buildTricycle, BULB_COLORS, POST_TOP, SKIN_TONES,
 } from '../lib/models'
 import { hash3, makeRng } from '../lib/rng'
 import { newSink, toGeometry, type VoxelModel } from '../lib/voxel'
@@ -291,8 +291,7 @@ function Crowd({ material }: { material: THREE.Material }) {
     people.forEach((_, i) => refs.current[0]!.setColorAt(i, c.set(tints[i % tints.length])))
     refs.current[0]!.instanceColor!.needsUpdate = true
     // Lifted so faces stay fair and warm in the blue evening light.
-    const tones = [0xf2b585, 0xe9a875, 0xf7c79c, 0xdf9d6a, 0xf4bd8f, 0xeeb07e]
-    people.forEach((_, i) => refs.current[3]!.setColorAt(i, c.set(tones[(i * 5 + (i >> 2)) % tones.length]).multiplyScalar(1.75)))
+    people.forEach((_, i) => refs.current[3]!.setColorAt(i, c.set(SKIN_TONES[(i * 5 + (i >> 2)) % SKIN_TONES.length]).multiplyScalar(1.75)))
     refs.current[3]!.instanceColor!.needsUpdate = true
     refs.current.forEach((m) => { m!.frustumCulled = false })
   }, [people])

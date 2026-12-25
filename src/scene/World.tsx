@@ -10,6 +10,7 @@ import { useStore } from '../state/store'
 import { Church } from './Church'
 import { Confetti } from './Confetti'
 import { Director } from './Director'
+import { Feast } from './Feast'
 import { MediaNoche } from './MediaNoche'
 import { PixelPipeline } from './PixelPipeline'
 import { Sky } from './Sky'
@@ -82,6 +83,7 @@ export default function World({ onReady }: { onReady: () => void }) {
       <Barangay reflection={preset.reflection} />
       <Church />
       <MediaNoche />
+      <Feast />
       <Confetti count={preset.snow} />
       <Sign />
       <StaticShadows size={preset.shadow} />
