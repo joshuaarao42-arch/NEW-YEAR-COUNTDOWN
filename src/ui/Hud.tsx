@@ -36,7 +36,7 @@ export default function Hud() {
   return (
     <div className="hud">
       <div className="tools">
-        {s.preview && <p className="badge">Preview of midnight</p>}
+        {s.preview && <p className="badge">Preview<span className="hidden sm:inline">&nbsp;of midnight</span></p>}
         <button className="tool" onClick={() => s.set({ muted: !s.muted })} aria-label={s.muted ? 'Turn sound on' : 'Mute sound'} aria-pressed={s.muted}>
           {s.muted ? <SoundOff /> : <SoundOn />}
         </button>
