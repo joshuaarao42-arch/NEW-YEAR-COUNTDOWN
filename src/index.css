@@ -1,0 +1,134 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-marquee: 'Jersey 10', 'Arial Narrow', sans-serif;
+  --font-body: 'Pixelify Sans', 'Trebuchet MS', sans-serif;
+  --color-midnight: #05122c;
+  --color-bay: #0d3a52;
+  --color-cream: #fff6e0;
+  --color-gold: #ffcf6b;
+  --color-magenta: #c42a72;
+  --color-magenta-deep: #761545;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply overflow-hidden bg-midnight font-body text-cream;
+    overscroll-behavior: none;
+    font-variant-ligatures: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 4px; }
+}
+
+@layer components {
+  .world { position: fixed !important; inset: 0; touch-action: none; }
+  .world canvas { image-rendering: pixelated; touch-action: none; }
+  .curtain { @apply pointer-events-none fixed inset-0 bg-midnight; transition: opacity 1.2s steps(8); }
+  .curtain.open { opacity: 0; }
+
+  /* Chunky frame shared by every panel: notched corners, no radius, no blur. */
+  .dialog, .settings, .btn, .tool {
+    --n: 4px;
+    clip-path: polygon(var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)), 0 var(--n), var(--n) var(--n));
+  }
+
+  .title {
+    @apply fixed inset-0 flex flex-col items-center text-center;
+    padding: max(7svh, env(safe-area-inset-top)) 1.25rem max(4svh, env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .title h1 {
+    @apply font-marquee text-cream;
+    font-size: clamp(3.6rem, min(19vw, 22svh), 11rem);
+    line-height: 0.74;
+    text-shadow: 0 4px 0 #b8326f, 0 8px 0 #3a0f45;
+  }
+  .title p { @apply mt-4 text-xl sm:text-2xl; text-wrap: balance; text-shadow: 0 2px 0 #04101f, 2px 0 0 #04101f, -2px 0 0 #04101f, 0 -2px 0 #04101f; }
+  .choices { @apply mt-auto flex flex-wrap justify-center gap-2; }
+  .title .btn { pointer-events: auto; }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-3 px-7 py-2.5 text-xl text-cream;
+    background: var(--color-magenta);
+    box-shadow: inset 0 4px 0 #ee6aa4, inset 0 -5px 0 var(--color-magenta-deep);
+  }
+  .btn:hover:not(:disabled) { background: #dc3a86; }
+  .btn:active:not(:disabled) { box-shadow: inset 0 5px 0 var(--color-magenta-deep); }
+  .btn:disabled { background: #24506a; box-shadow: inset 0 4px 0 #3d7088, inset 0 -5px 0 #12303f; cursor: default; }
+  .btn:focus-visible, .tool:focus-visible { outline: none; background: var(--color-gold); color: var(--color-midnight); }
+
+  @media (max-width: 480px) { .hud .btn { @apply gap-2 px-3.5 text-[1.05rem]; } }
+  .btn.quiet { background: #0f4a64; box-shadow: inset 0 4px 0 #2f86a0, inset 0 -5px 0 #07283a; }
+  .btn.quiet:hover:not(:disabled) { background: #16607f; }
+  .btn.quiet:focus-visible { background: var(--color-gold); }
+  .title .zone { @apply mt-3 text-base sm:text-lg; }
+  .badge { @apply mr-auto flex min-h-11 items-center px-3 text-lg; background: var(--color-gold); color: var(--color-midnight); }
+
+  .hud {
+    @apply pointer-events-none fixed inset-0 flex flex-col;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.9rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  }
+  .hud button, .hud label { pointer-events: auto; }
+  .tools { @apply flex justify-end gap-2; }
+  .tool {
+    @apply grid size-11 place-items-center text-cream;
+    background: rgb(13 58 82 / 0.9);
+    box-shadow: inset 0 3px 0 #2f86a0, inset 0 -3px 0 #062231;
+  }
+  .tool:hover { background: #14506e; }
+  .tool svg { width: 24px; height: 24px; }
+  .settings { @apply absolute z-10 p-3; top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.25rem); right: max(0.75rem, env(safe-area-inset-right)); background: #0a2e44; box-shadow: inset 0 0 0 4px #2f86a0; }
+  .settings fieldset { @apply flex flex-col gap-1; }
+  .settings legend { @apply px-3 pb-1 pt-1 text-lg; }
+  .settings label { @apply flex min-h-11 min-w-36 cursor-pointer items-center px-3 text-lg; }
+  .settings label:hover { background: #14506e; }
+  .settings label.on { background: var(--color-gold); color: var(--color-midnight); }
+  .settings label:focus-within { outline: 3px solid var(--color-cream); outline-offset: -3px; }
+
+  .stage { @apply mt-auto flex justify-center; }
+  .dialog {
+    @apply relative w-full max-w-2xl px-6 py-5 text-lg leading-snug sm:px-8 sm:text-[1.4rem];
+    --n: 5px;
+    background: rgb(7 32 52 / 0.94);
+    box-shadow: inset 0 0 0 5px #fff6e0, inset 0 0 0 9px #1c6a80;
+    text-wrap: pretty;
+  }
+  .dialog .month { @apply font-marquee text-3xl leading-none text-gold; }
+  .dialog .close { @apply absolute right-2.5 top-2.5 grid size-11 place-items-center; }
+  .dialog .close svg { width: 16px; }
+  .dialog:has(.close) { @apply pr-14 sm:pr-16; }
+  .closing { @apply text-center; }
+  .wish { @apply font-marquee; font-size: clamp(2.4rem, 7vw, 3.7rem); line-height: 0.9; text-wrap: balance; }
+  .heart { display: inline-block; width: 0.8em; vertical-align: -0.04em; }
+  .signature { @apply mt-2 text-xl text-gold sm:text-2xl; }
+
+  /* On wide screens, messages sit beside the fruit instead of over them. */
+  @media (min-aspect-ratio: 23/20) {
+    .stage.docked { position: absolute; bottom: max(1rem, env(safe-area-inset-bottom)); left: max(1rem, env(safe-area-inset-left)); width: clamp(13.5rem, 27vw, 25rem); }
+    .hud .stage.docked + .actions { margin-top: auto; flex-direction: column; align-items: flex-end; }
+    .stage.docked .dialog { @apply px-6 text-[1.2rem]; padding-right: 3.5rem; }
+  }
+
+  .actions { @apply mt-3 flex min-h-12 flex-wrap items-center justify-center gap-2; }
+  .skip { @apply min-h-11 px-4 text-lg text-cream underline decoration-2 underline-offset-4; text-shadow: 0 2px 0 #04101f, 2px 0 0 #04101f, -2px 0 0 #04101f, 0 -2px 0 #04101f; }
+  .only-focus:not(:focus) { @apply sr-only; }
+
+  .card { @apply mx-auto flex h-full max-w-xl flex-col justify-center gap-4 p-6 text-xl; }
+  .card h1 { @apply font-marquee text-6xl; }
+  .card small { @apply mt-4 text-base opacity-80; }
+
+  /* Phones held sideways: keep the church visible above a slimmer box. */
+  @media (max-height: 480px) {
+    .dialog, .stage.docked .dialog { @apply px-5 py-3 text-base; max-width: min(38rem, 78vw); }
+    .stage.docked .dialog { padding-right: 2.75rem; }
+    .btn { @apply min-h-11 px-5 text-base; }
+    .actions { @apply mt-1.5 min-h-11; }
+    .wish { font-size: 1.9rem; }
+    .signature { @apply mt-1 text-lg; }
+    .title p { @apply mt-2 text-lg; }
+    .title { padding-block: 5svh; }
+  }
+}
