@@ -391,6 +391,7 @@ export function buildPalm(seed: number, height: number) {
 }
 
 /** Kids and grown-ups in polka dots, some with a torotot raised. */
+export const SKIN_TONES = [0xf2b585, 0xe9a875, 0xf7c79c, 0xdf9d6a, 0xf4bd8f, 0xeeb07e]
 export function buildPerson() {
   const coat = new Voxels(), rest = new Voxels(), horn = new Voxels(), skin = new Voxels()
   // Skin is left white and tinted for each person.
@@ -399,7 +400,7 @@ export function buildPerson() {
   rest.box(-2, 2, -1, -1, 3, 1, 0x34406e).box(1, 2, -1, 2, 3, 1, 0x34406e)
   for (let x = -2; x <= 2; x++) for (let y = 4; y <= 8; y++) for (let z = -1; z <= 1; z++) ((x + y * 2 + z + 40) % 4 === 0 ? rest : coat).set(x, y, z, 0xfff6e0)
   rest.box(-2, 12, -2, 2, 13, 2, 0x2a1a1c).box(-2, 10, -2, 2, 13, -2, 0x2a1a1c)
-  rest.set(-1, 11, 3, 0x1f1418).set(1, 11, 3, 0x1f1418)
+  rest.set(-1, 10, 3, 0x1f1418).set(1, 10, 3, 0x1f1418)
   for (let k = 0; k < 5; k++) { const e = k > 3 ? 1 : 0; horn.box(-e, 10 + (k >> 1) - e, 3 + k, e, 10 + (k >> 1) + e, 3 + k, k % 2 ? 0xe5342f : 0xffd062) }
   return { coat: coat.build(0.088).solid, rest: rest.build(0.088).solid, horn: horn.build(0.088).solid, skin: skin.build(0.088).solid }
 }
@@ -542,47 +543,76 @@ export function buildGlyph(ch: string) {
   return { solid: l.solid, glow: l.glow, w: l.w }
 }
 
-/** Lechon on banana leaves, still on its bamboo pole, on a low bamboo table. */
+/** Voxel size for the food: fine enough for a lechon smaller than the people eating it. */
+export const EV = 0.055
+
+/** A small lechon, about as long as a seated person is tall. Head to the right. */
 export function buildLechon() {
   const v = new Voxels()
-  const skin = [0xb8481a, 0xa93e16, 0xc65820, 0xb0441a], deep = [0x8a3012, 0x7c2a10]
-  // Bamboo table.
-  for (let x = -30; x <= 30; x++) for (let z = -10; z <= 10; z++) v.set(x, -1, z, Math.abs(x) % 12 === 0 ? 0xa8843e : z % 2 ? 0xd9b866 : 0xc7a453)
-  for (const x of [-28, 27]) for (const z of [-9, 8]) v.box(x, -5, z, x + 1, -2, z + 1, 0xa8843e)
-  v.box(-28, -3, 9, 28, -3, 9, 0xb8954a)
-  // Banana leaves, one laid across the other.
-  for (const s of [-1, 1]) for (let x = -15; x <= 15; x++) for (let z = -9; z <= 9; z++) {
-    if (Math.abs(z) > 9 * Math.sqrt(1 - (x / 16) ** 2) || (Math.abs(x) % 5 === 0 && Math.abs(z) > 7)) continue
-    v.set(s * 12 + x, 0, z, z === 0 ? 0xb6d86a : (x + 40) % 3 ? 0x3f9a45 : 0x2f8038)
-  }
-  const roast = (x: number, y: number, z: number, cy: number, ry: number) => {
-    const up = (y - cy) / ry, gloss = z > 0 && up > 0.3 && up < 0.75
-    return gloss && hash3(x >> 1, y, z) > 0.25 ? 0xf4a04a : up > 0.6 ? pick([0xd4702a, 0xc8621f], hash3(x, y, z)) : up < -0.35 ? pick(deep, hash3(x, y, z)) : pick(skin, hash3(x, y, z))
-  }
+  const skin = [0xb8481a, 0xa93e16, 0xc65820], deep = 0x8a3012
   const lump = (cx: number, cy: number, rx: number, ry: number, rz: number) => {
-    for (let x = -Math.ceil(rx); x <= rx; x++) for (let y = -Math.ceil(ry); y <= ry; y++) for (let z = -Math.ceil(rz); z <= rz; z++)
-      if ((x / rx) ** 2 + (y / ry) ** 2 + (z / rz) ** 2 <= 1.05) v.set(cx + x, cy + y, z, roast(cx + x, cy + y, z, cy, ry))
+    for (let x = -Math.ceil(rx); x <= rx; x++) for (let y = -Math.ceil(ry); y <= ry; y++) for (let z = -Math.ceil(rz); z <= rz; z++) {
+      if ((x / rx) ** 2 + (y / ry) ** 2 + (z / rz) ** 2 > 1.08) continue
+      const up = y / ry
+      v.set(cx + x, cy + y, z, up > 0.25 && up < 0.8 && z > 0 && hash3(cx + x, y, z) > 0.3 ? 0xf4a04a : up < -0.4 ? deep : pick(skin, hash3(cx + x, y, z)))
+    }
   }
-  lump(-3, 8, 15, 5.2, 5.6)
-  lump(-11, 8, 7, 6, 6)
-  lump(5, 8, 7, 5.8, 6)
-  // Head: a clear step at the neck, then snout, squinting eyes and big ears.
-  lump(17, 9, 5.6, 5, 4.8)
-  for (let y = 5; y <= 12; y++) for (let z = -5; z <= 5; z++) if (v.has(12, y, z)) v.set(12, y, z, 0x7c2a10)
-  v.box(22, 6, -2, 25, 10, 2, 0xcf6a28).box(26, 6, -2, 26, 10, 2, 0xf2b27a).box(26, 8, -1, 27, 8, -1, 0x4a1a0a).box(26, 8, 1, 27, 8, 1, 0x4a1a0a).box(21, 6, -3, 25, 6, 3, 0x7c2a10)
+  lump(-2, 4, 8, 3, 3)
+  lump(7, 5, 3.2, 3, 2.8)
+  for (let y = 1; y <= 8; y++) for (let z = -3; z <= 3; z++) if (v.has(4, y, z)) v.set(4, y, z, 0x7c2a10)
+  v.box(10, 3, -1, 11, 5, 1, 0xcf6a28).box(12, 3, -1, 12, 5, 1, 0xf2b27a).set(12, 4, -1, 0x4a1a0a).set(12, 4, 1, 0x4a1a0a)
   for (const s of [-1, 1]) {
-    v.box(18, 11, s * 5, 20, 11, s * 5, 0x2a0e06).box(18, 12, s * 5, 20, 12, s * 5, 0xe0894a)
-    for (let k = 0; k < 5; k++) v.box(12 + Math.floor(k / 2), 13 + k, s * 4, 16 - Math.floor(k / 2), 13 + k, s * 4, 0x9a3614).box(13, 13 + Math.min(k, 2), s * 5, 15, 13 + Math.min(k, 2), s * 5, 0xe0894a)
-    // Trotters stretched out fore and aft.
-    v.box(6, 2, s * 6, 17, 4, s * 6, 0xc65820).box(18, 2, s * 6, 20, 4, s * 6, 0x5e200c)
-    v.box(-23, 2, s * 6, -10, 4, s * 6, 0xc65820).box(-26, 2, s * 6, -24, 4, s * 6, 0x5e200c)
+    v.box(8, 6, s * 3, 9, 6, s * 3, 0x2a0e06)
+    v.box(5, 8, s * 2, 7, 8, s * 2, 0x9a3614).box(5, 9, s * 2, 6, 9, s * 2, 0x9a3614).set(5, 10, s * 2, 0x9a3614)
+    v.box(3, 1, s * 3, 8, 1, s * 3, 0xc65820).box(9, 1, s * 3, 10, 1, s * 3, 0x5e200c)
+    v.box(-11, 1, s * 3, -6, 1, s * 3, 0xc65820).box(-13, 1, s * 3, -12, 1, s * 3, 0x5e200c)
   }
-  for (const [x, y] of [[-18, 10], [-19, 11], [-20, 12], [-20, 13], [-19, 14], [-18, 13]]) v.set(x, y, 0, 0xc65820)
-  // The pole, green bamboo gone gold over the coals.
-  for (const [a, b] of [[-30, -19], [27, 33]]) for (let x = a; x <= b; x++) v.box(x, 6, -1, x, 7, 0, (x + 60) % 7 === 0 ? 0x8a7a34 : 0xd8c46a)
-  // Calamansi, sili and a bowl of sarsa.
-  for (const [x, z] of [[-24, 5], [-22, 7], [-25, 7], [23, 6], [25, 7]]) v.box(x, 1, z, x + 1, 2, z + 1, 0x6fbf3a)
-  v.box(18, 1, 7, 20, 1, 7, 0xe0301f).box(-19, 1, 8, -17, 1, 8, 0xe0301f)
-  for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) { const r = Math.hypot(x, z); if (r < 3.3) { v.set(29 - 3 + x, 1, -5 + z, 0xf4ecd8); v.set(26 + x, 2, -5 + z, r > 2.2 ? 0xf4ecd8 : 0x7a3a16) } }
-  return v.build(0.082).solid
+  v.set(-11, 5, 0, 0xc65820).set(-12, 6, 0, 0xc65820).set(-11, 7, 0, 0xc65820)
+  return v.build(EV).solid
+}
+
+/** A low bamboo table laid with banana leaves and shared food, kamayan style. */
+export const FEAST_TOP = 0.44
+export function buildFeastTable() {
+  const v = new Voxels()
+  const W = 40, D = 9
+  for (let x = -W; x <= W; x++) for (let z = -D; z <= D; z++) {
+    v.set(x, -1, z, Math.abs(x) % 10 === 0 ? 0xa8843e : z % 2 ? 0xd9b866 : 0xc7a453)
+    // Banana leaves run the length of the table, with torn, scalloped edges.
+    if (Math.abs(x) < W - 1 && Math.abs(z) < 8 - (Math.abs(x) % 9 === 0 ? 2 : 0)) v.set(x, 0, z, z === 0 ? 0xb6d86a : (x + z + 80) % 3 ? 0x3f9a45 : 0x2f8038)
+  }
+  for (const x of [-W + 2, W - 3]) for (const z of [-D + 1, D - 2]) v.box(x, -8, z, x + 1, -2, z + 1, 0xa8843e)
+  const disc = (cx: number, cz: number, r: number, y: number, c: (x: number, z: number) => number) => {
+    for (let x = -Math.ceil(r); x <= r; x++) for (let z = -Math.ceil(r); z <= r; z++) if (Math.hypot(x, z) <= r + 0.2) v.set(cx + x, y, cz + z, c(x, z))
+  }
+  // Pancit in a bilao, for long life.
+  disc(-21, 0, 5, 1, (x, z) => (Math.hypot(x, z) > 4 ? 0x9a763f : 0xd2ae6d))
+  disc(-21, 0, 3.6, 2, (x, z) => pick([0xf0c860, 0xe0b048, 0xf6d880, 0x5fae4a, 0xe0703a], hash3(x, 1, z)))
+  disc(-21, 0, 2, 3, (x, z) => pick([0xf0c860, 0xf6d880, 0xe0b048], hash3(x, 2, z)))
+  // A mound of rice.
+  for (let y = 1; y <= 4; y++) disc(21, 0, 5 - y, y, (x, z) => pick([0xffffff, 0xf4f0e4, 0xfaf6ec], hash3(x, y, z)))
+  // Lumpia, stacked.
+  for (const [y, n] of [[1, 3], [2, 2]]) for (let k = 0; k < n; k++) v.box(29, y, -3 + k * 2 + (y - 1), 34, y, -3 + k * 2 + (y - 1), k % 2 ? 0xd89040 : 0xc87c30)
+  // Leche flan, and bottles of softdrinks.
+  disc(-32, -2, 3, 1, () => 0xd6dde6); disc(-32, -2, 2.4, 2, (x, z) => (Math.hypot(x, z) > 1.5 ? 0xf0b030 : 0xb86a18))
+  for (const [x, z, c] of [[-28, -5, 0x5a2a1a], [27, -5, 0xe8742a], [36, 4, 0x5a2a1a], [-36, 4, 0x3f9a45]]) { v.box(x, 1, z, x + 1, 4, z + 1, c); v.box(x, 5, z, x, 6, z, c).set(x, 7, z, 0xe8edf2) }
+  // Calamansi and sili tucked around the lechon.
+  for (const [x, z] of [[-14, 5], [-12, 6], [14, 5], [13, -5], [16, 6]]) v.set(x, 1, z, 0x7fcf3a)
+  v.box(9, 1, 6, 11, 1, 6, 0xe0301f).box(-9, 1, 6, -7, 1, 6, 0xe0301f)
+  return v.build(EV).solid
+}
+
+/** Someone sitting on a low stool. The eating arm is separate, pivoting at the shoulder. */
+export function buildDiner() {
+  const coat = new Voxels(), rest = new Voxels(), skin = new Voxels(), arm = new Voxels(), food = new Voxels(), W = 0xffffff
+  rest.box(-2, 0, -2, 2, 1, 1, 0x8a5a32)
+  rest.box(-2, 2, -1, -1, 2, 3, 0x34406e).box(1, 2, -1, 2, 2, 3, 0x34406e)
+  skin.box(-2, 0, 3, -1, 1, 3, W).box(1, 0, 3, 2, 1, 3, W)
+  for (let x = -2; x <= 2; x++) for (let y = 3; y <= 6; y++) for (let z = -1; z <= 1; z++) ((x + y * 2 + z + 40) % 4 === 0 ? rest : coat).set(x, y, z, 0xfff6e0)
+  skin.box(-3, 4, 0, -3, 6, 0, W).box(-3, 4, 1, -3, 4, 3, W).box(-2, 7, -1, 2, 9, 2, W)
+  rest.box(-2, 10, -2, 2, 11, 2, 0x2a1a1c).box(-2, 8, -2, 2, 11, -2, 0x2a1a1c).set(-1, 8, 3, 0x1f1418).set(1, 8, 3, 0x1f1418)
+  arm.box(0, 0, 0, 0, 0, 3, W)
+  food.box(0, 1, 3, 0, 1, 4, 0xc65820).set(0, 2, 3, 0xf4a04a)
+  const g = (q: Voxels) => q.build(0.088).solid
+  return { coat: g(coat), rest: g(rest), skin: g(skin), arm: g(arm), food: g(food) }
 }

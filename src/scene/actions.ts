@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { sound } from '../audio/engine'
 import { stage } from '../lib/fireworks'
-import { FRUIT_SPOTS, LECHON } from '../lib/layout'
+import { FEAST, FRUIT_SPOTS } from '../lib/layout'
 import { PAROL } from '../lib/models'
 import { clock } from '../state/clock'
 import { fx, U } from '../state/fx'
@@ -44,7 +44,7 @@ export function pickFruit(i: number) {
 /** Tap the skin: it crackles. */
 export function crackLechon() {
   live.lechonAt = U.time.value
-  stage.show?.sparkle(new THREE.Vector3(0, LECHON.y + 1.2, LECHON.z), 46, 3.6, ['gold', 'gold', 'white'])
+  stage.show?.sparkle(new THREE.Vector3(0, 1.1, FEAST.z), 36, 2.6, ['gold', 'gold', 'white'])
   sound.crunch()
 }
 

@@ -1,17 +1,17 @@
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { FRUIT_SPOTS, LECHON, TABLE } from '../lib/layout'
+import { FRUIT_SPOTS, TABLE } from '../lib/layout'
 import { voxelMaterial } from '../lib/materials'
-import { buildBilao, buildFruit, buildLechon, buildTable } from '../lib/models'
+import { buildBilao, buildFruit, buildTable } from '../lib/models'
 import { fx, U } from '../state/fx'
 import { useStore } from '../state/store'
-import { crackLechon, live, pickFruit } from './actions'
+import { pickFruit } from './actions'
 import { hand, unhand } from './cursor'
 import { isUpright, spread } from './framing'
 import { garland, Lights } from './Lights'
 
-/** Media Noche: a lechon, and twelve round fruits, one for each month ahead. */
+/** The Media Noche table: twelve round fruits, one for each month ahead. */
 export function MediaNoche() {
   const { size } = useThree()
   const upright = isUpright(size.width, size.height)
@@ -28,34 +28,8 @@ export function MediaNoche() {
       <mesh geometry={table} material={mat} position={[0, 0, TABLE.z]} castShadow receiveShadow />
       {FRUIT_SPOTS.map((_, i) => <Fruit key={i} index={i} material={mat} bilao={bilao} />)}
       <Lights points={lights} size={0.1} />
-      <Lechon material={mat} scale={upright ? 0.86 : 1} />
       <pointLight position={[0, 3.6, TABLE.z + 1.6]} color={0xffd9a0} intensity={16} distance={9} decay={1.6} />
     </>
-  )
-}
-
-function Lechon({ material, scale }: { material: THREE.Material; scale: number }) {
-  const geo = useMemo(buildLechon, [])
-  const ref = useRef<THREE.Mesh>(null)
-  useFrame(() => {
-    const k = (U.time.value - live.lechonAt) / 0.45
-    ref.current!.position.y = LECHON.y * scale + (k < 1 && !fx.reducedMotion ? Math.sin(k * Math.PI) * 0.22 : 0)
-  })
-  const tap = (e: ThreeEvent<MouseEvent>) => {
-    const s = useStore.getState()
-    if (e.delta > 8 || s.line || !s.started || s.mode === 'final') return
-    e.stopPropagation()
-    crackLechon()
-  }
-  return (
-    <group position-z={LECHON.z}>
-      <mesh ref={ref} geometry={geo} material={material} scale={scale} rotation-y={-0.22} castShadow receiveShadow />
-      <mesh position-y={0.95 * scale} onClick={tap} onPointerOver={hand} onPointerOut={unhand}>
-        <boxGeometry args={[4 * scale, 1.2 * scale, 1.3]} />
-        <meshBasicMaterial visible={false} />
-      </mesh>
-      <pointLight position={[0, 2.6, 2.2]} color={0xffd9a0} intensity={9} distance={7} decay={1.6} />
-    </group>
   )
 }
 

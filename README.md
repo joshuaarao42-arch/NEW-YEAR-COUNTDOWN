@@ -36,7 +36,7 @@ A New Year countdown set in a pixel-art Filipino barangay. The parol comes down 
 
 ## What is in the barangay
 
-Bahay na bato with capiz windows, bahay kubo, a sari-sari store, a jeepney, a tricycle, a sorbetes cart, a basketball ring, strings of Christmas lights, tangled wires, a chalk piko court, lusis and torotot. Children jump at midnight to grow taller. On the tables: twelve round fruits, and a lechon on banana leaves.
+Bahay na bato with capiz windows, bahay kubo, a sari-sari store, a jeepney, a tricycle, a sorbetes cart, a basketball ring, strings of Christmas lights, tangled wires, a chalk piko court, lusis and torotot. Children jump at midnight to grow taller. Twelve round fruits wait on the Media Noche table, and in front of it a family shares lechon, pancit, lumpia and rice on banana leaves.
 
 ## The music
 

@@ -42,5 +42,5 @@ export function palms(): Palm[] {
 export const TABLE = { z: 7.9, top: 0.86 }
 export const FRUIT_SPOTS = Array.from({ length: 12 }, (_, i) => ({ x: ((i % 6) - 2.5) * 1.13, y: TABLE.top + (i < 6 ? 0.54 : 0), z: TABLE.z + (i < 6 ? -0.46 : 0.46) }))
 
-/** The lechon has its own low table, in front of the fruit. */
-export const LECHON = { y: 0.24, z: 10.9 }
+/** The family table, low enough to leave the fruit behind it in view. */
+export const FEAST = { z: 11.1 }
