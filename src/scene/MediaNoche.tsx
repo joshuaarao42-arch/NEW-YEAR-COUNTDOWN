@@ -1,0 +1,70 @@
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
+import * as THREE from 'three'
+import { FRUIT_SPOTS, TABLE } from '../lib/layout'
+import { voxelMaterial } from '../lib/materials'
+import { buildBilao, buildFruit, buildTable } from '../lib/models'
+import { fx, U } from '../state/fx'
+import { useStore } from '../state/store'
+import { pickFruit } from './actions'
+import { hand, unhand } from './cursor'
+import { isUpright, spread } from './framing'
+
+/** The Media Noche table: twelve round fruits, one for each month ahead. */
+export function MediaNoche() {
+  const { size } = useThree()
+  const upright = isUpright(size.width, size.height)
+  const mat = useMemo(() => voxelMaterial(), [])
+  const table = useMemo(() => buildTable(upright ? 39 : 58), [upright])
+  const bilao = useMemo(buildBilao, [])
+  return (
+    <>
+      <mesh geometry={table} material={mat} position={[0, 0, TABLE.z]} castShadow receiveShadow />
+      {FRUIT_SPOTS.map((_, i) => <Fruit key={i} index={i} material={mat} bilao={bilao} />)}
+      <pointLight position={[0, 3.6, TABLE.z + 1.6]} color={0xffd9a0} intensity={16} distance={9} decay={1.6} />
+    </>
+  )
+}
+
+function Fruit({ index, material, bilao }: { index: number; material: THREE.Material; bilao: THREE.BufferGeometry }) {
+  const spot = FRUIT_SPOTS[index]
+  const geo = useMemo(() => buildFruit(index), [index])
+  const picked = useStore((s) => s.released.includes(index))
+  const showing = useStore((s) => s.message === index)
+  const root = useRef<THREE.Group>(null), fruit = useRef<THREE.Mesh>(null), plate = useRef<THREE.Mesh>(null)
+  const t = useRef(9)
+  const was = useRef(false)
+  const gold = useMemo(() => new THREE.MeshBasicMaterial({ color: 0xffc62e }), [])
+  useFrame((_, dt) => {
+    if (showing && !was.current) t.current = 0
+    was.current = showing
+    t.current += dt
+    root.current!.position.x = spot.x * spread()
+    // One big leap when chosen; the rest give a small hop to invite a tap.
+    const k = Math.min(1, t.current / 0.8)
+    const beat = (U.time.value * 0.26 + index * 0.31) % 1
+    const s = useStore.getState()
+    const idle = !picked && s.started && s.line === null && s.mode !== 'final' && beat < 0.1 ? Math.sin((beat / 0.1) * Math.PI) * 0.16 : 0
+    const y = fx.reducedMotion ? 0 : Math.sin(k * Math.PI) * 1.5 * (k < 1 ? 1 : 0) + idle
+    fruit.current!.position.y = 0.14 + y
+    fruit.current!.rotation.y = (fx.reducedMotion ? 0 : k * Math.PI * 4 * (k < 1 ? 1 : 0)) + index
+    plate.current!.visible = picked
+    gold.color.setRGB(1.5, 0.95, 0.3).multiplyScalar(0.8 + 0.25 * Math.sin(U.time.value * 3 + index))
+  })
+  const tap = (e: ThreeEvent<MouseEvent>) => {
+    if (e.delta > 8 || useStore.getState().line) return
+    e.stopPropagation()
+    pickFruit(index)
+  }
+  return (
+    <group ref={root} position={[spot.x, spot.y, spot.z]}>
+      <mesh geometry={bilao} material={material} />
+      <mesh ref={plate} material={gold} position-y={0.1} rotation-x={-Math.PI / 2} visible={false}><ringGeometry args={[0.4, 0.62, 10]} /></mesh>
+      <mesh ref={fruit} geometry={geo} material={material} castShadow />
+      <mesh position-y={0.42} onClick={tap} onPointerOver={hand} onPointerOut={unhand}>
+        <boxGeometry args={[1.12, 1.1, 0.98]} />
+        <meshBasicMaterial visible={false} />
+      </mesh>
+    </group>
+  )
+}
