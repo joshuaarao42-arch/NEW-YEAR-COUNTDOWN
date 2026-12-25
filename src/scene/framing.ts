@@ -26,7 +26,8 @@ function fitBetween(w: number, h: number, o: Fit) {
 export function finalFrame(w: number, h: number): Frame {
   const f = isUpright(w, h)
     ? fitBetween(w, h, { top: 68, bottom: 192, y0: -4.3, y1: 18.1, width: 15.2, fov: 46 })
-    : fitBetween(w, h, { top: h * 0.03, bottom: h * 0.02, y0: -4.6, y1: 18.4, width: 30, fov: 38 })
+    // Squarer windows need the sky text to sit below the row of buttons.
+    : fitBetween(w, h, { top: w / h < 1.7 ? 66 : h * 0.03, bottom: h * 0.02, y0: -4.6, y1: 18.4, width: 30, fov: 38 })
   return { ...f, position: fromAngles(f.target, f.dist, 0, 0.02) }
 }
 
