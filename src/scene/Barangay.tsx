@@ -16,6 +16,7 @@ import { newSink, toGeometry, type VoxelModel } from '../lib/voxel'
 import { fx, U } from '../state/fx'
 import { useStore } from '../state/store'
 import { hand, unhand } from './cursor'
+import { garland, Lights } from './Lights'
 
 /* ---------------------------------------------------------------- ground */
 
@@ -219,70 +220,38 @@ function Palms({ material }: { material: THREE.Material }) {
   return kinds.map((g, k) => <instancedMesh key={k} ref={(o) => { refs.current[k] = o }} args={[g, material, list.filter((p) => p.kind === k).length]} castShadow />)
 }
 
-/* ------------------------------------------------------ wires and bunting */
+/* ------------------------------------------------------- wires and lights */
 
-/** Electric posts, spaghetti wires and strings of banderitas over the street. */
+/** Electric posts, spaghetti wires and strings of Christmas lights over the street. */
 function Overhead({ solid }: { solid: THREE.Material }) {
   const post = useMemo(buildPost, [])
   const lamp = useMemo(() => glowMaterial(1.35), [])
-  const wires = useMemo(() => {
-    const pts: number[] = []
-    const span = (a: THREE.Vector3, b: THREE.Vector3, sag: number) => {
-      const n = 14
-      let prev = a
-      for (let i = 1; i <= n; i++) { const t = i / n, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * sag; pts.push(prev.x, prev.y, prev.z, p.x, p.y, p.z); prev = p }
-    }
+  const { wires, bulbs } = useMemo(() => {
+    const pts: number[] = [], bulbs: THREE.Vector3[] = []
+    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
+    const wire = (line: THREE.Vector3[], dy = 0) => { for (let i = 1; i < line.length; i++) pts.push(line[i - 1].x, line[i - 1].y + dy, line[i - 1].z, line[i].x, line[i].y + dy, line[i].z) }
+    const span = (a: THREE.Vector3, b: THREE.Vector3, sag: number) => wire(garland(a, b, sag, a.distanceTo(b) / 14))
     const xs = [...POSTS].sort((p, q) => p[0] - q[0]), r = makeRng(3)
     for (let i = 0; i < xs.length - 1; i++) for (let k = 0; k < 3; k++) {
       const y = POST_TOP + 0.3 - Math.floor(k / 2) * 0.6, dx = (k - 1) * 0.4
-      span(new THREE.Vector3(xs[i][0] + dx, y, 2.6), new THREE.Vector3(xs[i + 1][0] + dx, y, 2.6), 0.25 + r() * 0.35)
+      span(V(xs[i][0] + dx, y, 2.6), V(xs[i + 1][0] + dx, y, 2.6), 0.25 + r() * 0.35)
     }
-    HOUSES.slice(0, 8).forEach((h) => { const p = xs.reduce((a, b) => (Math.abs(b[0] - h.x) < Math.abs(a[0] - h.x) ? b : a)); span(new THREE.Vector3(p[0], POST_TOP - 0.4, 2.6), new THREE.Vector3(h.x, 3.4, h.z), 0.5) })
+    HOUSES.slice(0, 8).forEach((h) => { const p = xs.reduce((a, b) => (Math.abs(b[0] - h.x) < Math.abs(a[0] - h.x) ? b : a)); span(V(p[0], POST_TOP - 0.4, 2.6), V(h.x, 3.4, h.z), 0.5) })
+
+    const string = (a: THREE.Vector3, b: THREE.Vector3, sag: number) => { const line = garland(a, b, sag, 0.42); wire(line, 0.09); bulbs.push(...line) }
+    for (const s of [-1, 1]) {
+      string(V(s * 4.4, 5.6, 1.9), V(s * 9.3, 4.6, 2.7), 0.8)
+      string(V(s * 4.4, 5.6, 1.9), V(s * 9.6, 3.6, -0.6), 0.6)
+      string(V(s * 9.3, 4.6, 2.7), V(s * 16.5, 4.6, 2.7), 1.1)
+      string(V(s * 9.3, 4.2, 2.7), V(s * 13.4, 3.4, -0.8), 0.7)
+      string(V(s * 16.5, 4.6, 2.7), V(s * 25, 4.6, 2.7), 1.1)
+    }
+    // Wound around every post, from the bottom up.
+    for (const [x, z] of POSTS) for (let i = 0; i < 44; i++) { const a = i * 0.72; bulbs.push(V(x - 0.065 + Math.cos(a) * 0.27, 0.5 + i * 0.09, z - 0.065 + Math.sin(a) * 0.27)) }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
-    return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x0c1018 }))
+    return { wires: new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x0c1018 })), bulbs }
   }, [])
-
-  const flags = useMemo(() => {
-    const out: { p: THREE.Vector3; ph: number; rot: number }[] = []
-    const string = (a: THREE.Vector3, b: THREE.Vector3, sag: number) => {
-      const n = Math.floor(a.distanceTo(b) / 0.42), rot = -Math.atan2(b.z - a.z, b.x - a.x)
-      for (let i = 1; i < n; i++) { const t = i / n, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * sag; out.push({ p, ph: i * 0.6, rot }) }
-    }
-    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
-    for (const s of [-1, 1]) {
-      string(V(s * 4.4, 5.6, 1.9), V(s * 9.3, 4.4, 2.7), 0.7)
-      string(V(s * 4.4, 5.6, 1.9), V(s * 9.6, 3.6, -0.6), 0.6)
-      string(V(s * 9.3, 4.6, 2.7), V(s * 16.5, 4.6, 2.7), 1)
-      string(V(s * 9.3, 4.2, 2.7), V(s * 13.4, 3.4, -0.8), 0.7)
-      string(V(s * 16.5, 4.6, 2.7), V(s * 25, 4.6, 2.7), 1)
-    }
-    return out
-  }, [])
-  const ref = useRef<THREE.InstancedMesh>(null)
-  const flag = useMemo(() => {
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.Float32BufferAttribute([-0.17, 0, 0, 0.17, 0, 0, 0, -0.42, 0], 3))
-    return g
-  }, [])
-  const cloth = useMemo(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), [])
-  useLayoutEffect(() => {
-    const c = new THREE.Color(), tints = [0xe5342f, 0xffc62e, 0x2f9e58, 0x3f7fe0, 0xff7fb5, 0xfff1d6]
-    flags.forEach((_, i) => ref.current!.setColorAt(i, c.set(tints[i % 6]).multiplyScalar(0.72)))
-    ref.current!.instanceColor!.needsUpdate = true
-    ref.current!.frustumCulled = false
-  }, [flags])
-  const o = useMemo(() => new THREE.Object3D(), [])
-  useFrame(() => {
-    const t = U.time.value
-    flags.forEach((f, i) => {
-      o.position.copy(f.p)
-      o.rotation.set(fx.reducedMotion ? 0 : Math.sin(t * 2.1 + f.ph) * 0.45, f.rot, 0)
-      o.updateMatrix()
-      ref.current!.setMatrixAt(i, o.matrix)
-    })
-    ref.current!.instanceMatrix.needsUpdate = true
-  })
   return (
     <>
       {POSTS.map(([x, z], i) => (
@@ -292,7 +261,7 @@ function Overhead({ solid }: { solid: THREE.Material }) {
         </group>
       ))}
       <primitive object={wires} />
-      <instancedMesh ref={ref} args={[flag, cloth, flags.length]} />
+      <Lights points={bulbs} size={0.14} />
     </>
   )
 }
@@ -321,6 +290,10 @@ function Crowd({ material }: { material: THREE.Material }) {
     const c = new THREE.Color(), tints = [0xd3202f, 0x2f6fd8, 0xe5487f, 0x2f9e58, 0xff8a2b, 0x7a3bc9, 0x17857f]
     people.forEach((_, i) => refs.current[0]!.setColorAt(i, c.set(tints[i % tints.length])))
     refs.current[0]!.instanceColor!.needsUpdate = true
+    // Lifted so faces stay fair and warm in the blue evening light.
+    const tones = [0xf2b585, 0xe9a875, 0xf7c79c, 0xdf9d6a, 0xf4bd8f, 0xeeb07e]
+    people.forEach((_, i) => refs.current[3]!.setColorAt(i, c.set(tones[(i * 5 + (i >> 2)) % tones.length]).multiplyScalar(1.75)))
+    refs.current[3]!.instanceColor!.needsUpdate = true
     refs.current.forEach((m) => { m!.frustumCulled = false })
   }, [people])
   useFrame(() => {
@@ -337,6 +310,7 @@ function Crowd({ material }: { material: THREE.Material }) {
       o.updateMatrix()
       refs.current[0]!.setMatrixAt(i, o.matrix)
       refs.current[1]!.setMatrixAt(i, o.matrix)
+      refs.current[3]!.setMatrixAt(i, o.matrix)
       if (!p.horn) o.scale.setScalar(0)
       o.updateMatrix()
       refs.current[2]!.setMatrixAt(i, o.matrix)
@@ -345,7 +319,7 @@ function Crowd({ material }: { material: THREE.Material }) {
     })
     refs.current.forEach((m) => { m!.instanceMatrix.needsUpdate = true })
   })
-  return [parts.coat, parts.rest, parts.horn].map((g, i) => <instancedMesh key={i} ref={(m) => { refs.current[i] = m }} args={[g, material, people.length]} />)
+  return [parts.coat, parts.rest, parts.horn, parts.skin].map((g, i) => <instancedMesh key={i} ref={(m) => { refs.current[i] = m }} args={[g, material, people.length]} />)
 }
 
 /** The jeepney and the tricycle keep making their rounds. Tap one to beep. */
@@ -359,9 +333,9 @@ function Traffic({ solid, glow }: { solid: THREE.Material; glow: THREE.Material 
       g.position.set(x, STREET_Y + (Math.floor(t * 8 + i) % 2) * 0.02, z)
       g.rotation.y = flip ? Math.PI : 0
     }
-    if (fx.reducedMotion) { put(0, 10.5, 4.7, false); put(1, -10.5, 6.4, true); return }
-    put(0, ((t * 2.3 + 20) % 84) - 42, 4.7, false)
-    put(1, 40 - ((t * 2.9 + 30) % 104), 6.5, true)
+    if (fx.reducedMotion) { put(0, 10.5, 4.5, false); put(1, -10.5, 6.3, true); return }
+    put(0, ((t * 2.3 + 20) % 84) - 42, 4.5, false)
+    put(1, 40 - ((t * 2.9 + 30) % 104), 6.3, true)
   })
   const beep = (i: number) => (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 6 || !useStore.getState().started) return

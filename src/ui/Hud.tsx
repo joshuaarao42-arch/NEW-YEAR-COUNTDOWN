@@ -4,12 +4,12 @@ import { sound } from '../audio/engine'
 import { AFTER, BEFORE, SIGNATURE, WISHES } from '../lib/copy'
 import { stage } from '../lib/fireworks'
 import { FRUIT_SPOTS } from '../lib/layout'
-import { parolBurst, endPreview, lightShow, pickFruit, skipLines, startPreview } from '../scene/actions'
+import { crackLechon, endPreview, lightShow, parolBurst, pickFruit, skipLines, startPreview } from '../scene/actions'
 import type { Quality } from '../state/quality'
 import { useStore } from '../state/store'
 import { Dialog, Typed } from './Dialog'
 import { FullScreenButton } from './FullScreen'
-import { Close, Heart, Hourglass, Replay, Rocket, Sliders, SoundOff, SoundOn } from './icons'
+import { Close, Heart, Hourglass, NextSong, Replay, Rocket, Sliders, SoundOff, SoundOn } from './icons'
 
 const LEVELS: { id: Quality; label: string }[] = [
   { id: 'low', label: 'Low' },
@@ -37,6 +37,11 @@ export default function Hud() {
     <div className="hud">
       <div className="tools">
         {s.preview && <p className="badge">Preview<span className="hidden sm:inline">&nbsp;of midnight</span></p>}
+        {!s.preview && !s.muted && s.song && s.mode !== 'final' && (
+          <button className="song" onClick={() => sound.nextSong()} aria-label={`Now playing: ${s.song}. Play the next song`}>
+            <NextSong className="h-3.5 shrink-0" /><span>{s.song}</span>
+          </button>
+        )}
         <button className="tool" onClick={() => s.set({ muted: !s.muted })} aria-label={s.muted ? 'Turn sound on' : 'Mute sound'} aria-pressed={s.muted}>
           {s.muted ? <SoundOff /> : <SoundOn />}
         </button>
@@ -100,6 +105,7 @@ export default function Hud() {
             {next >= 0 && <button className="btn only-focus" onClick={() => pickFruit(next)}>Pick a fruit</button>}
             <button className="btn only-focus" onClick={lightShow}>Ring the church bell</button>
             <button className="btn only-focus" onClick={parolBurst}>Make the parol sparkle</button>
+            <button className="btn only-focus" onClick={crackLechon}>Tap the lechon</button>
           </>
         )}
       </div>
