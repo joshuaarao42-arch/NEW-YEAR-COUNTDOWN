@@ -19,6 +19,8 @@ interface Store {
   /** True once the visitor picked a setting; stops automatic step-down. */
   qualityPinned: boolean
   muted: boolean
+  /** Title of the song that is playing. */
+  song: string
   set: (s: Partial<Store>) => void
   setQuality: (q: Quality, pinned?: boolean) => void
   release: (i: number) => void
@@ -38,6 +40,7 @@ export const useStore = create<Store>((set, get) => ({
   quality: detectQuality(),
   qualityPinned: false,
   muted: false,
+  song: '',
   set: (s) => set(s),
   setQuality: (quality, pinned = true) => {
     if (pinned) saveQuality(quality)

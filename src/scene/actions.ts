@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { sound } from '../audio/engine'
 import { stage } from '../lib/fireworks'
-import { FRUIT_SPOTS } from '../lib/layout'
+import { FRUIT_SPOTS, LECHON } from '../lib/layout'
 import { PAROL } from '../lib/models'
 import { clock } from '../state/clock'
 import { fx, U } from '../state/fx'
@@ -9,7 +9,7 @@ import { useStore } from '../state/store'
 import { spread } from './framing'
 
 /** Interactions shared by the 3D scene and the keyboard-accessible controls. */
-export const live = { partyUntil: 0, parolBoost: 0, parolY: PAROL.top, skipped: false }
+export const live = { partyUntil: 0, parolBoost: 0, parolY: PAROL.top, skipped: false, lechonAt: -99 }
 
 /** Dismiss the messages that are playing, and the ones still to come. */
 export function skipLines() {
@@ -39,6 +39,13 @@ export function pickFruit(i: number) {
   stage.show?.sparkle(new THREE.Vector3(FRUIT_SPOTS[i].x * spread(), FRUIT_SPOTS[i].y + 0.6, FRUIT_SPOTS[i].z), 70, 4.4, ['gold', 'gold', 'white'])
   sound.fruit(i)
   if (last) stage.show?.at(1.6, () => stage.show?.finale())
+}
+
+/** Tap the skin: it crackles. */
+export function crackLechon() {
+  live.lechonAt = U.time.value
+  stage.show?.sparkle(new THREE.Vector3(0, LECHON.y + 1.2, LECHON.z), 46, 3.6, ['gold', 'gold', 'white'])
+  sound.crunch()
 }
 
 /** Show the last few seconds and midnight itself, then return to real time. */

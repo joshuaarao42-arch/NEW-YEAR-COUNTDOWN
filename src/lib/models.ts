@@ -300,7 +300,7 @@ export function buildJeepney() {
   v.box(-20, 18, -5, 6, 18, 5, 0xffd98a, true)
   v.box(-20, 9, -5, 6, 9, -4, 0x8a2436).box(-20, 9, 4, 6, 9, 5, 0x8a2436)
   // Passengers.
-  for (const x of [-17, -11, -5, 1]) for (const z of [-4, 4]) { v.box(x - 1, 10, z - 1, x + 1, 12, z + 1, pick(stripes, hash3(x, z, 3))); v.box(x - 1, 13, z - 1, x + 1, 15, z + 1, 0xc98a62); v.box(x - 1, 15, z - 1, x + 1, 16, z + 1, 0x2a1a20) }
+  for (const x of [-17, -11, -5, 1]) for (const z of [-4, 4]) { v.box(x - 1, 10, z - 1, x + 1, 12, z + 1, pick(stripes, hash3(x, z, 3))); v.box(x - 1, 13, z - 1, x + 1, 15, z + 1, pick([0xf2b585, 0xe9a875, 0xf7c79c], hash3(z, x, 5))); v.box(x - 1, 15, z - 1, x + 1, 16, z + 1, 0x2a1a20) }
   // Hood, grille, lamps and a pair of chrome horses.
   for (let x = 9; x <= 21; x++) for (let z = -6; z <= 6; z++) for (let y = 4; y <= 11; y++) if (Math.abs(z) === 6 || y === 11 || x === 21) v.set(x, y, z, x === 21 ? (z % 2 ? 0x59606c : 0xe8edf2) : y > 9 ? pick(chrome, hash3(x, y, z)) : stripes[(y + (x >> 2)) % 5])
   v.box(9, 12, -6, 9, 17, 6, 0x9fd8e8)
@@ -318,7 +318,7 @@ export function buildTricycle() {
   wheel(-7, 5); wheel(8, 5); wheel(0, -6)
   v.box(-6, 5, 5, 6, 6, 5, 0xd3202f).box(6, 7, 5, 6, 10, 5, 0xb9c3cf).box(6, 11, 3, 6, 11, 7, 0x1d1d28)
   v.box(9, 6, 5, 9, 7, 5, 0xfff1c9, true)
-  v.box(-2, 7, 4, 1, 11, 6, 0x2f9e58).box(-1, 12, 4, 1, 14, 6, 0xc98a62).box(-1, 14, 4, 1, 15, 6, 0x2a1a20)
+  v.box(-2, 7, 4, 1, 11, 6, 0x2f9e58).box(-1, 12, 4, 1, 14, 6, 0xf2b585).box(-1, 14, 4, 1, 15, 6, 0x2a1a20)
   for (let x = -6; x <= 7; x++) for (let z = -6; z <= 2; z++) { v.set(x, 3, z, 0x2a2a38); if (x === 7 || z === -6 || x === -6) for (let y = 4; y <= 7; y++) v.set(x, y, z, [0x2f6fd8, 0xffc62e, 0xd3202f, 0xfff1d6][y - 4]) }
   for (const x of [-6, 7]) for (const z of [-6, 2]) v.box(x, 8, z, x, 13, z, 0xd6dde6)
   v.box(-7, 14, -7, 8, 14, 3, 0xffc62e).box(-7, 15, -6, 8, 15, 2, 0x2f6fd8)
@@ -392,15 +392,16 @@ export function buildPalm(seed: number, height: number) {
 
 /** Kids and grown-ups in polka dots, some with a torotot raised. */
 export function buildPerson() {
-  const coat = new Voxels(), rest = new Voxels(), horn = new Voxels()
-  const skin = 0xb97a50
-  rest.box(-2, 0, -1, -1, 1, 1, skin).box(1, 0, -1, 2, 1, 1, skin).box(-2, 2, -1, -1, 3, 1, 0x34406e).box(1, 2, -1, 2, 3, 1, 0x34406e)
+  const coat = new Voxels(), rest = new Voxels(), horn = new Voxels(), skin = new Voxels()
+  // Skin is left white and tinted for each person.
+  const W = 0xffffff
+  skin.box(-2, 0, -1, -1, 1, 1, W).box(1, 0, -1, 2, 1, 1, W).box(-3, 6, 0, -3, 10, 0, W).box(3, 6, 0, 3, 8, 0, W).box(-2, 9, -1, 2, 11, 2, W)
+  rest.box(-2, 2, -1, -1, 3, 1, 0x34406e).box(1, 2, -1, 2, 3, 1, 0x34406e)
   for (let x = -2; x <= 2; x++) for (let y = 4; y <= 8; y++) for (let z = -1; z <= 1; z++) ((x + y * 2 + z + 40) % 4 === 0 ? rest : coat).set(x, y, z, 0xfff6e0)
-  rest.box(-3, 6, 0, -3, 10, 0, skin).box(3, 6, 0, 3, 8, 0, skin)
-  rest.box(-2, 9, -2, 2, 12, 2, skin).box(-2, 12, -2, 2, 13, 2, 0x1f1418).box(-2, 10, -2, 2, 13, -2, 0x1f1418)
+  rest.box(-2, 12, -2, 2, 13, 2, 0x2a1a1c).box(-2, 10, -2, 2, 13, -2, 0x2a1a1c)
   rest.set(-1, 11, 3, 0x1f1418).set(1, 11, 3, 0x1f1418)
   for (let k = 0; k < 5; k++) { const e = k > 3 ? 1 : 0; horn.box(-e, 10 + (k >> 1) - e, 3 + k, e, 10 + (k >> 1) + e, 3 + k, k % 2 ? 0xe5342f : 0xffd062) }
-  return { coat: coat.build(0.088).solid, rest: rest.build(0.088).solid, horn: horn.build(0.088).solid }
+  return { coat: coat.build(0.088).solid, rest: rest.build(0.088).solid, horn: horn.build(0.088).solid, skin: skin.build(0.088).solid }
 }
 
 /* ------------------------------------------------------------ media noche */
@@ -539,4 +540,49 @@ export function buildWord(word: string): { letters: Letter[]; width: number } {
 export function buildGlyph(ch: string) {
   const l = buildWord(ch).letters[0]
   return { solid: l.solid, glow: l.glow, w: l.w }
+}
+
+/** Lechon on banana leaves, still on its bamboo pole, on a low bamboo table. */
+export function buildLechon() {
+  const v = new Voxels()
+  const skin = [0xb8481a, 0xa93e16, 0xc65820, 0xb0441a], deep = [0x8a3012, 0x7c2a10]
+  // Bamboo table.
+  for (let x = -30; x <= 30; x++) for (let z = -10; z <= 10; z++) v.set(x, -1, z, Math.abs(x) % 12 === 0 ? 0xa8843e : z % 2 ? 0xd9b866 : 0xc7a453)
+  for (const x of [-28, 27]) for (const z of [-9, 8]) v.box(x, -5, z, x + 1, -2, z + 1, 0xa8843e)
+  v.box(-28, -3, 9, 28, -3, 9, 0xb8954a)
+  // Banana leaves, one laid across the other.
+  for (const s of [-1, 1]) for (let x = -15; x <= 15; x++) for (let z = -9; z <= 9; z++) {
+    if (Math.abs(z) > 9 * Math.sqrt(1 - (x / 16) ** 2) || (Math.abs(x) % 5 === 0 && Math.abs(z) > 7)) continue
+    v.set(s * 12 + x, 0, z, z === 0 ? 0xb6d86a : (x + 40) % 3 ? 0x3f9a45 : 0x2f8038)
+  }
+  const roast = (x: number, y: number, z: number, cy: number, ry: number) => {
+    const up = (y - cy) / ry, gloss = z > 0 && up > 0.3 && up < 0.75
+    return gloss && hash3(x >> 1, y, z) > 0.25 ? 0xf4a04a : up > 0.6 ? pick([0xd4702a, 0xc8621f], hash3(x, y, z)) : up < -0.35 ? pick(deep, hash3(x, y, z)) : pick(skin, hash3(x, y, z))
+  }
+  const lump = (cx: number, cy: number, rx: number, ry: number, rz: number) => {
+    for (let x = -Math.ceil(rx); x <= rx; x++) for (let y = -Math.ceil(ry); y <= ry; y++) for (let z = -Math.ceil(rz); z <= rz; z++)
+      if ((x / rx) ** 2 + (y / ry) ** 2 + (z / rz) ** 2 <= 1.05) v.set(cx + x, cy + y, z, roast(cx + x, cy + y, z, cy, ry))
+  }
+  lump(-3, 8, 15, 5.2, 5.6)
+  lump(-11, 8, 7, 6, 6)
+  lump(5, 8, 7, 5.8, 6)
+  // Head: a clear step at the neck, then snout, squinting eyes and big ears.
+  lump(17, 9, 5.6, 5, 4.8)
+  for (let y = 5; y <= 12; y++) for (let z = -5; z <= 5; z++) if (v.has(12, y, z)) v.set(12, y, z, 0x7c2a10)
+  v.box(22, 6, -2, 25, 10, 2, 0xcf6a28).box(26, 6, -2, 26, 10, 2, 0xf2b27a).box(26, 8, -1, 27, 8, -1, 0x4a1a0a).box(26, 8, 1, 27, 8, 1, 0x4a1a0a).box(21, 6, -3, 25, 6, 3, 0x7c2a10)
+  for (const s of [-1, 1]) {
+    v.box(18, 11, s * 5, 20, 11, s * 5, 0x2a0e06).box(18, 12, s * 5, 20, 12, s * 5, 0xe0894a)
+    for (let k = 0; k < 5; k++) v.box(12 + Math.floor(k / 2), 13 + k, s * 4, 16 - Math.floor(k / 2), 13 + k, s * 4, 0x9a3614).box(13, 13 + Math.min(k, 2), s * 5, 15, 13 + Math.min(k, 2), s * 5, 0xe0894a)
+    // Trotters stretched out fore and aft.
+    v.box(6, 2, s * 6, 17, 4, s * 6, 0xc65820).box(18, 2, s * 6, 20, 4, s * 6, 0x5e200c)
+    v.box(-23, 2, s * 6, -10, 4, s * 6, 0xc65820).box(-26, 2, s * 6, -24, 4, s * 6, 0x5e200c)
+  }
+  for (const [x, y] of [[-18, 10], [-19, 11], [-20, 12], [-20, 13], [-19, 14], [-18, 13]]) v.set(x, y, 0, 0xc65820)
+  // The pole, green bamboo gone gold over the coals.
+  for (const [a, b] of [[-30, -19], [27, 33]]) for (let x = a; x <= b; x++) v.box(x, 6, -1, x, 7, 0, (x + 60) % 7 === 0 ? 0x8a7a34 : 0xd8c46a)
+  // Calamansi, sili and a bowl of sarsa.
+  for (const [x, z] of [[-24, 5], [-22, 7], [-25, 7], [23, 6], [25, 7]]) v.box(x, 1, z, x + 1, 2, z + 1, 0x6fbf3a)
+  v.box(18, 1, 7, 20, 1, 7, 0xe0301f).box(-19, 1, 8, -17, 1, 8, 0xe0301f)
+  for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) { const r = Math.hypot(x, z); if (r < 3.3) { v.set(29 - 3 + x, 1, -5 + z, 0xf4ecd8); v.set(26 + x, 2, -5 + z, r > 2.2 ? 0xf4ecd8 : 0x7a3a16) } }
+  return v.build(0.082).solid
 }

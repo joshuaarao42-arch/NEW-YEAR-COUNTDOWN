@@ -16,6 +16,8 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 motionPrefs.reduced = reduced.matches
 reduced.addEventListener('change', (e) => { motionPrefs.reduced = e.matches })
 
+sound.onSong = (song) => useStore.getState().set({ song })
+
 /** If WebGL is unavailable the visitor still gets an accurate countdown. */
 class Fallback extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }

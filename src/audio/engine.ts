@@ -13,6 +13,8 @@ class Sound {
   private muted = false
   private timer = 0
   private song = 0
+  /** Called with the title whenever a song begins. */
+  onSong: (title: string) => void = () => {}
   private lastBoom = 0
   private lastLaunch = 0
   private hushed = false
@@ -92,6 +94,7 @@ class Sound {
   /** Schedules one song, then queues the next as it ends. */
   private playSong(at: number) {
     const s = PLAYLIST[this.song++ % PLAYLIST.length]
+    this.onSong(s.title)
     const beat = 60 / s.bpm
     const events: { t: number; go: (at: number) => void }[] = []
     let t = 0
@@ -122,6 +125,8 @@ class Sound {
       if (i >= events.length && c.currentTime > end - 0.3) this.playSong(end + 1.6)
     }, 90)
   }
+
+  nextSong() { if (this.ctx) this.playSong(this.ctx.currentTime + 0.25) }
 
   private burst(dur: number, vol: number, from: number, to: number, pan: number, type: BiquadFilterType = 'lowpass') {
     const c = this.ctx!
@@ -180,6 +185,11 @@ class Sound {
   shimmer() { this.run(['C5', 'G5', 'E5', 'C6', 'G5', 'E6', 'C6', 'G6', 'E6', 'C7'], 0.08, 0.1) }
   fruit(i: number) { this.run([['C5', 'E5', 'G5'], ['D5', 'G5', 'B5'], ['E5', 'G5', 'C6'], ['G5', 'C6', 'E6']][i % 4], 0.12, 0.14, 1.2) }
   note(i: number) { this.run([['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6', 'G6', 'A6', 'C7'][i % 11]], 0, 0.1) }
+  /** Lechon skin: a handful of dry snaps. */
+  crunch() {
+    if (!this.ok) return
+    for (let i = 0; i < 7; i++) window.setTimeout(() => { if (this.ok) this.burst(0.04 + Math.random() * 0.05, 0.2, 4200, 1100, 0, 'bandpass') }, i * 38 + Math.random() * 30)
+  }
   splash() { if (this.ok) this.burst(0.3, 0.13, 1500, 380, 0, 'bandpass') }
 
   /** Jeepney (0) and tricycle (1) horns. */

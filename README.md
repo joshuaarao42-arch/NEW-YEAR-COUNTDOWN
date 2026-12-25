@@ -27,6 +27,8 @@ A New Year countdown set in a pixel-art Filipino barangay. The parol comes down 
 ## Things to try
 
 - Tap the twelve round fruits on the Media Noche table, one for each month. Each gives a wish, and finding all twelve sets off a finale.
+- Tap the song title at the top left to play the next song.
+- Tap the lechon to hear the skin crackle.
 - Tap the church to ring the bell, the parol to make it sparkle, or the jeepney to hear its horn.
 - Press **See midnight** to preview the last seconds. The real countdown keeps running underneath.
 - Go full screen with the button or the F key. On an iPhone, add the page to the home screen instead.
@@ -34,7 +36,11 @@ A New Year countdown set in a pixel-art Filipino barangay. The parol comes down 
 
 ## What is in the barangay
 
-Bahay na bato with capiz windows, bahay kubo, a sari-sari store, a jeepney, a tricycle, a sorbetes cart, a basketball ring, banderitas, tangled wires, a chalk piko court, lusis and torotot. Children jump at midnight to grow taller. The music is "Bahay Kubo", then "Auld Lang Syne".
+Bahay na bato with capiz windows, bahay kubo, a sari-sari store, a jeepney, a tricycle, a sorbetes cart, a basketball ring, strings of Christmas lights, tangled wires, a chalk piko court, lusis and torotot. Children jump at midnight to grow taller. On the tables: twelve round fruits, and a lechon on banana leaves.
+
+## The music
+
+Traditional, public-domain songs, played rondalla style by a small synth in the browser: Bahay Kubo, Paru-parong Bukid, Leron Leron Sinta, Dandansoy, Pamulinawen, Doon Po sa Amin and Ili-ili Tulog Anay. Midnight always gets Auld Lang Syne. To add a song, write its notes in [`src/audio/songs.ts`](src/audio/songs.ts).
 
 ## Run it locally
 
@@ -50,7 +56,7 @@ npm run dev
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Starts the development server |
-| `npm test` | Checks the countdown |
+| `npm test` | Checks the countdown and the songs |
 | `npm run build` | Checks types and builds to `dist/` |
 | `npm run preview` | Serves the production build |
 
