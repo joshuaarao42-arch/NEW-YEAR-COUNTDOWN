@@ -1,5 +1,7 @@
 # Bagong Taon Countdown
 
+**Visit it: https://bagong-taon-countdown.vercel.app**
+
 A New Year countdown set in a pixel-art Filipino barangay. The parol comes down over an old stone church, the whole street is outside in polka dots, and midnight strikes at exactly the right moment for each visitor.
 
 ![The title screen at dusk](docs/screenshots/title.png)
