@@ -573,9 +573,9 @@ export function buildLechon() {
 
 /** A low bamboo table laid with banana leaves and shared food, kamayan style. */
 export const FEAST_TOP = 0.44
-export function buildFeastTable() {
+export function buildFeastTable(small: boolean) {
   const v = new Voxels()
-  const W = 40, D = 9
+  const W = small ? 27 : 40, D = 9, side = small ? 19 : 21
   for (let x = -W; x <= W; x++) for (let z = -D; z <= D; z++) {
     v.set(x, -1, z, Math.abs(x) % 10 === 0 ? 0xa8843e : z % 2 ? 0xd9b866 : 0xc7a453)
     // Banana leaves run the length of the table, with torn, scalloped edges.
@@ -586,16 +586,18 @@ export function buildFeastTable() {
     for (let x = -Math.ceil(r); x <= r; x++) for (let z = -Math.ceil(r); z <= r; z++) if (Math.hypot(x, z) <= r + 0.2) v.set(cx + x, y, cz + z, c(x, z))
   }
   // Pancit in a bilao, for long life.
-  disc(-21, 0, 5, 1, (x, z) => (Math.hypot(x, z) > 4 ? 0x9a763f : 0xd2ae6d))
-  disc(-21, 0, 3.6, 2, (x, z) => pick([0xf0c860, 0xe0b048, 0xf6d880, 0x5fae4a, 0xe0703a], hash3(x, 1, z)))
-  disc(-21, 0, 2, 3, (x, z) => pick([0xf0c860, 0xf6d880, 0xe0b048], hash3(x, 2, z)))
+  disc(-side, 0, 5, 1, (x, z) => (Math.hypot(x, z) > 4 ? 0x9a763f : 0xd2ae6d))
+  disc(-side, 0, 3.6, 2, (x, z) => pick([0xf0c860, 0xe0b048, 0xf6d880, 0x5fae4a, 0xe0703a], hash3(x, 1, z)))
+  disc(-side, 0, 2, 3, (x, z) => pick([0xf0c860, 0xf6d880, 0xe0b048], hash3(x, 2, z)))
   // A mound of rice.
-  for (let y = 1; y <= 4; y++) disc(21, 0, 5 - y, y, (x, z) => pick([0xffffff, 0xf4f0e4, 0xfaf6ec], hash3(x, y, z)))
+  for (let y = 1; y <= 4; y++) disc(side, 0, 5 - y, y, (x, z) => pick([0xffffff, 0xf4f0e4, 0xfaf6ec], hash3(x, y, z)))
   // Lumpia, stacked.
+  if (!small) {
   for (const [y, n] of [[1, 3], [2, 2]]) for (let k = 0; k < n; k++) v.box(29, y, -3 + k * 2 + (y - 1), 34, y, -3 + k * 2 + (y - 1), k % 2 ? 0xd89040 : 0xc87c30)
   // Leche flan, and bottles of softdrinks.
   disc(-32, -2, 3, 1, () => 0xd6dde6); disc(-32, -2, 2.4, 2, (x, z) => (Math.hypot(x, z) > 1.5 ? 0xf0b030 : 0xb86a18))
   for (const [x, z, c] of [[-28, -5, 0x5a2a1a], [27, -5, 0xe8742a], [36, 4, 0x5a2a1a], [-36, 4, 0x3f9a45]]) { v.box(x, 1, z, x + 1, 4, z + 1, c); v.box(x, 5, z, x, 6, z, c).set(x, 7, z, 0xe8edf2) }
+  }
   // Calamansi and sili tucked around the lechon.
   for (const [x, z] of [[-14, 5], [-12, 6], [14, 5], [13, -5], [16, 6]]) v.set(x, 1, z, 0x7fcf3a)
   v.box(9, 1, 6, 11, 1, 6, 0xe0301f).box(-9, 1, 6, -7, 1, 6, 0xe0301f)

@@ -1,10 +1,13 @@
 import * as THREE from 'three'
+import { FEAST } from '../lib/layout'
 
 export interface Frame { position: THREE.Vector3; target: THREE.Vector3; fov: number; dist: number }
 
 export const isUpright = (w: number, h: number) => w / h < 1.15
 /** The table gets longer when there is width to spare. */
 export const spread = () => (isUpright(window.innerWidth, window.innerHeight) ? 1 : 1.75)
+
+export const feastSpot = () => (isUpright(window.innerWidth, window.innerHeight) ? FEAST.upright : FEAST.wide)
 
 const fromAngles = (t: THREE.Vector3, dist: number, az: number, el: number) =>
   new THREE.Vector3(t.x + Math.sin(az) * Math.cos(el) * dist, t.y + Math.sin(el) * dist, t.z + Math.cos(az) * Math.cos(el) * dist)

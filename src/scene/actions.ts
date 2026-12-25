@@ -1,12 +1,12 @@
 import * as THREE from 'three'
 import { sound } from '../audio/engine'
 import { stage } from '../lib/fireworks'
-import { FEAST, FRUIT_SPOTS } from '../lib/layout'
+import { FRUIT_SPOTS } from '../lib/layout'
 import { PAROL } from '../lib/models'
 import { clock } from '../state/clock'
 import { fx, U } from '../state/fx'
 import { useStore } from '../state/store'
-import { spread } from './framing'
+import { feastSpot, spread } from './framing'
 
 /** Interactions shared by the 3D scene and the keyboard-accessible controls. */
 export const live = { partyUntil: 0, parolBoost: 0, parolY: PAROL.top, skipped: false, lechonAt: -99 }
@@ -44,7 +44,7 @@ export function pickFruit(i: number) {
 /** Tap the skin: it crackles. */
 export function crackLechon() {
   live.lechonAt = U.time.value
-  stage.show?.sparkle(new THREE.Vector3(0, 1.1, FEAST.z), 36, 2.6, ['gold', 'gold', 'white'])
+  stage.show?.sparkle(new THREE.Vector3(feastSpot().x, 1.1, feastSpot().z), 36, 2.6, ['gold', 'gold', 'white'])
   sound.crunch()
 }
 

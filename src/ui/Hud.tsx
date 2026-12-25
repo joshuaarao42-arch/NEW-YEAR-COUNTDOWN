@@ -94,7 +94,7 @@ export default function Hud() {
         {free && <button className="btn" onClick={() => stage.show?.celebrate()}><Rocket className="h-6" />Fireworks</button>}
         {s.preview ? (
           <button className="btn quiet" onClick={endPreview}>Back to the countdown</button>
-        ) : free && s.mode === 'counting' ? (
+        ) : free && s.mode === 'counting' ? s.owner && (
           <button className="btn quiet" onClick={startPreview}><Hourglass className="h-6" />See midnight</button>
         ) : free ? (
           <button className="btn quiet" onClick={() => stage.replay()}><Replay className="h-5" />Replay midnight</button>
