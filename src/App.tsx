@@ -3,6 +3,7 @@ import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from '
 import { sound } from './audio/engine'
 import { AFTER, SIGNATURE } from './lib/copy'
 import { motionPrefs } from './state/motion'
+import { watchOwnerKey } from './state/owner'
 import { useStore } from './state/store'
 import { FullScreenButton, toggleFullScreen } from './ui/FullScreen'
 import { Heart } from './ui/icons'
@@ -16,6 +17,7 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 motionPrefs.reduced = reduced.matches
 reduced.addEventListener('change', (e) => { motionPrefs.reduced = e.matches })
 
+watchOwnerKey()
 sound.onSong = (song) => useStore.getState().set({ song })
 
 /** If WebGL is unavailable the visitor still gets an accurate countdown. */

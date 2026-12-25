@@ -42,5 +42,8 @@ export function palms(): Palm[] {
 export const TABLE = { z: 7.9, top: 0.86 }
 export const FRUIT_SPOTS = Array.from({ length: 12 }, (_, i) => ({ x: ((i % 6) - 2.5) * 1.13, y: TABLE.top + (i < 6 ? 0.54 : 0), z: TABLE.z + (i < 6 ? -0.46 : 0.46) }))
 
-/** The family table, low enough to leave the fruit behind it in view. */
-export const FEAST = { z: 11.1 }
+/** The family table sits off to the right, so the fruit stays the highlight. Phones get a smaller one. */
+export const FEAST = {
+  wide: { x: 8, z: 9.7, rot: -0.22, scale: 1 },
+  upright: { x: 2.75, z: 12, rot: -0.18, scale: 0.88 },
+}

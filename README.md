@@ -30,13 +30,12 @@ A New Year countdown set in a pixel-art Filipino barangay. The parol comes down 
 - Tap the song title at the top left to play the next song.
 - Tap the lechon to hear the skin crackle.
 - Tap the church to ring the bell, the parol to make it sparkle, or the jeepney to hear its horn.
-- Press **See midnight** to preview the last seconds. The real countdown keeps running underneath.
 - Go full screen with the button or the F key. On an iPhone, add the page to the home screen instead.
 - Drag to look around; scroll or pinch to zoom.
 
 ## What is in the barangay
 
-Bahay na bato with capiz windows, bahay kubo, a sari-sari store, a jeepney, a tricycle, a sorbetes cart, a basketball ring, strings of Christmas lights, tangled wires, a chalk piko court, lusis and torotot. Children jump at midnight to grow taller. Twelve round fruits wait on the Media Noche table, and in front of it a family shares lechon, pancit, lumpia and rice on banana leaves.
+Bahay na bato with capiz windows, bahay kubo, a sari-sari store, a jeepney, a tricycle, a sorbetes cart, a basketball ring, strings of Christmas lights, tangled wires, a chalk piko court, lusis and torotot. Children jump at midnight to grow taller. Twelve round fruits wait on the Media Noche table, and beside it a family shares lechon, pancit, lumpia and rice on banana leaves.
 
 ## The music
 

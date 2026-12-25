@@ -11,6 +11,8 @@ interface Store {
   mode: Mode
   year: number
   preview: boolean
+  /** The site's owner can preview midnight; visitors cannot. */
+  owner: boolean
   line: { script: 'before' | 'after'; index: number } | null
   hint: boolean
   released: number[]
@@ -33,6 +35,7 @@ export const useStore = create<Store>((set, get) => ({
   mode: isNewYearsDay(+now) ? 'party' : 'counting',
   year: isNewYearsDay(+now) ? now.getFullYear() : now.getFullYear() + 1,
   preview: false,
+  owner: false,
   line: null,
   hint: false,
   released: [],
