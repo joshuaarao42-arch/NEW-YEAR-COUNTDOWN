@@ -9,7 +9,7 @@ const pick = <T,>(a: T[], r: number) => a[Math.floor(r * a.length) % a.length]
 
 export const CV = 0.2
 /** The parol's travel down its mast during the last minute. */
-export const PAROL = { top: 14.2, bottom: 11.7 }
+export const PAROL = { top: 12.7, bottom: 11.3 }
 
 export interface Bulb { pos: THREE.Vector3; color: THREE.Color; phase: number }
 

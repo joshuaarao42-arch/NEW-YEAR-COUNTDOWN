@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { countdown, digits, isNewYearsDay, spoken, zoneLabel } from '../lib/countdown'
+import { brief, countdown, digits, isNewYearsDay, spoken, zoneLabel } from '../lib/countdown'
 import { clock, startClock } from '../state/clock'
 
 /** Runs the time sync, names the browser tab, and speaks for screen readers. */
@@ -12,7 +12,7 @@ export function Timekeeper() {
     const tick = () => {
       const now = clock.real(), c = countdown(now)
       const party = isNewYearsDay(now)
-      document.title = party ? `Happy New Year ${new Date(now).getFullYear()}!` : `${c.days ? `${c.days}d ` : ''}${digits(c).slice(-8)} to ${c.year}`
+      document.title = party ? `Happy New Year ${new Date(now).getFullYear()}!` : `${brief(c)} to ${c.year}`
       if (c.minutes !== minute) { minute = c.minutes; setLabel(party ? `Happy New Year ${new Date(now).getFullYear()}!` : spoken(c)) }
       // Wake just after the next whole second instead of drifting around it.
       id = window.setTimeout(tick, ((c.target - now) % 1000) + 5)

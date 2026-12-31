@@ -3,14 +3,13 @@ import { useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { sound } from '../audio/engine'
 import { stage } from '../lib/fireworks'
+import { digits } from '../lib/countdown'
 import { voxelMaterial } from '../lib/materials'
 import { buildGlyph, buildLabel, buildWord, type Letter } from '../lib/models'
 import { clamp } from '../lib/rng'
 import { fx, U } from '../state/fx'
 import { useStore } from '../state/store'
 import { isUpright } from './framing'
-
-const pad = (n: number) => String(n).padStart(2, '0')
 
 /** Everything written in the sky: the countdown, the last ten, the greeting. */
 export function Sign() {
@@ -30,7 +29,7 @@ export function Sign() {
   const mats = { solid, glow }
   return (
     <group ref={root}>
-      {mode === 'counting' && <Clock glyphs={glyphs} scale={upright ? 0.192 : 0.265} y={upright ? 16 : 15.7} {...mats} />}
+      {mode === 'counting' && <Clock glyphs={glyphs} upright={upright} {...mats} />}
       {mode === 'final' && <LastTen glyphs={glyphs} scale={upright ? 0.33 : 0.32} {...mats} />}
       {mode === 'party' &&
         (upright ? (
@@ -52,31 +51,35 @@ interface Mats { solid: THREE.Material; glow: THREE.Material }
 type Glyphs = Record<string, ReturnType<typeof buildGlyph>>
 
 const UNITS = ['ARAW', 'ORAS', 'MIN', 'SEG'] as const
+const shapeOf = (text: string) => text.split(':').map((s) => s.length).join(':')
 
-function Clock({ glyphs, scale, y, solid, glow }: Mats & { glyphs: Glyphs; scale: number; y: number }) {
-  const [wide, setWide] = useState(() => pad(fx.count.days).length)
+function Clock({ glyphs, upright, solid, glow }: Mats & { glyphs: Glyphs; upright: boolean }) {
+  /** Digits in each group, "2:2:2:2" on most days and "2:2:2" once the days run out. */
+  const [shape, setShape] = useState(() => shapeOf(digits(fx.count)))
+  // Phones are narrow, so the digits grow as units drop off the front.
+  const scale = upright ? [0.25, 0.235, 0.215, 0.192][shape.split(':').length - 1] : 0.265, y = upright ? 16 - (scale - 0.192) * 5 : 15.7
   const labels = useMemo(() => UNITS.map((u) => buildLabel(u)), [])
   const labelMat = useMemo(() => new THREE.MeshBasicMaterial({ vertexColors: true }), [])
   /* Fixed slots: digits change inside them, so nothing shifts sideways. */
   const { slots, groups } = useMemo(() => {
     const slots: { x: number; colon: boolean }[] = [], groups: number[] = []
+    const sizes = shape.split(':').map(Number)
     let x = 0
-    ;[wide, 2, 2, 2].forEach((n, g) => {
+    sizes.forEach((n, g) => {
       const from = x
       for (let i = 0; i < n; i++) { slots.push({ x, colon: false }); x += 7 }
       groups.push((from + x - 1) / 2)
       x += 1.5
-      if (g < 3) { slots.push({ x, colon: true }); x += 4.5 }
+      if (g < sizes.length - 1) { slots.push({ x, colon: true }); x += 4.5 }
     })
     const mid = (x - 2.5) / 2
     slots.forEach((s) => { s.x -= mid })
     return { slots, groups: groups.map((g) => g - mid) }
-  }, [wide])
+  }, [shape])
   const refs = useRef<{ g: THREE.Group; a: THREE.Mesh; b: THREE.Mesh; ch: string; at: number }[]>([])
   useFrame(() => {
-    const c = fx.count
-    const text = `${pad(c.days)}:${pad(c.hours)}:${pad(c.minutes)}:${pad(c.seconds)}`
-    if (pad(c.days).length !== wide) { setWide(pad(c.days).length); return }
+    const text = digits(fx.count)
+    if (shapeOf(text) !== shape) { setShape(shapeOf(text)); return }
     refs.current.forEach((r, i) => {
       if (!r || i >= text.length) return
       if (r.ch !== text[i]) {
@@ -94,7 +97,7 @@ function Clock({ glyphs, scale, y, solid, glow }: Mats & { glyphs: Glyphs; scale
     <group position-y={y} scale={scale}>
       {slots.map((s, i) => (
         <group
-          key={`${wide}-${i}`}
+          key={`${shape}-${i}`}
           position={[s.x + 0.5, 0, 0]}
           ref={(g) => { if (g) refs.current[i] = { g, a: g.children[0] as THREE.Mesh, b: g.children[1] as THREE.Mesh, ch: '', at: -9 } }}
         >
@@ -102,7 +105,7 @@ function Clock({ glyphs, scale, y, solid, glow }: Mats & { glyphs: Glyphs; scale
           <mesh geometry={glyphs[s.colon ? ':' : '8'].glow} material={glow} />
         </group>
       ))}
-      {groups.map((x, i) => <mesh key={i} geometry={labels[i]} material={labelMat} position={[x + 0.5, -5.6, 0]} scale={0.86} />)}
+      {groups.map((x, i) => <mesh key={i} geometry={labels[UNITS.length - groups.length + i]} material={labelMat} position={[x + 0.5, -5.6, 0]} scale={0.86} />)}
     </group>
   )
 }

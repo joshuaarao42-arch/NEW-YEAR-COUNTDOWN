@@ -48,9 +48,28 @@ export function zoneLabel(target: number) {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
-export const digits = (c: Countdown) => `${pad(c.days)}:${pad(c.hours)}:${pad(c.minutes)}:${pad(c.seconds)}`
+
+/**
+ * The parts worth showing: units that have run out are dropped from the front,
+ * so the last day starts at hours and the last hour at minutes. A zero further
+ * in stays, as in 03:00:12, or the time would misread.
+ */
+export function parts(c: Countdown) {
+  const all = [c.days, c.hours, c.minutes, c.seconds], first = all.findIndex((n) => n > 0)
+  return all.slice(first < 0 ? 3 : first)
+}
+export const digits = (c: Countdown) => parts(c).map(pad).join(':')
+
+/** For the browser tab: "6d 14:25:00", "14:25:00", "25:00", then "9s". */
+export function brief(c: Countdown) {
+  const p = parts(c)
+  if (p.length === 1) return `${p[0]}s`
+  return `${c.days ? `${c.days}d ` : ''}${p.slice(-3).map(pad).join(':')}`
+}
 
 export function spoken(c: Countdown) {
   const part = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
-  return `${part(c.days, 'day')}, ${part(c.hours, 'hour')}, ${part(c.minutes, 'minute')} and ${part(c.seconds, 'second')} until ${c.year}`
+  const said = [part(c.days, 'day'), part(c.hours, 'hour'), part(c.minutes, 'minute'), part(c.seconds, 'second')].filter((s) => !s.startsWith('0 '))
+  const last = said.pop() ?? '0 seconds'
+  return `${said.length ? `${said.join(', ')} and ` : ''}${last} until ${c.year}`
 }

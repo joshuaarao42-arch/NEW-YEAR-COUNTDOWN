@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { countdown, digits, isNewYearsDay, zoneLabel } from '../src/lib/countdown.ts'
+import { brief, countdown, digits, isNewYearsDay, spoken, zoneLabel } from '../src/lib/countdown.ts'
 
 /** Node re-reads TZ whenever it is assigned, so each case can use its own zone. */
 const inZone = (tz: string, fn: () => void) => { const old = process.env.TZ; process.env.TZ = tz; try { fn() } finally { process.env.TZ = old } }
@@ -25,8 +25,8 @@ for (const [tz, utc, label] of MIDNIGHTS)
     const t = Date.parse(utc)
     for (const from of ['2026-12-25T01:35:00Z', '2026-06-15T12:00:00Z', '2026-01-02T12:00:00Z']) assert.equal(countdown(Date.parse(from)).target, t)
     assert.equal(zoneLabel(t), label)
-    assert.equal(digits(countdown(t - 1000)), '00:00:00:01')
-    assert.equal(digits(countdown(t - 1)), '00:00:00:01', 'still 1 until the very end')
+    assert.equal(digits(countdown(t - 1000)), '01')
+    assert.equal(digits(countdown(t - 1)), '01', 'still 1 until the very end')
     assert.equal(isNewYearsDay(t - 1), false)
     assert.equal(isNewYearsDay(t), true)
   }))
@@ -57,4 +57,18 @@ test('after the celebration it counts to the following year', () => inZone('Asia
   assert.equal(c.year, 2028)
   assert.equal(c.days, 364)
   assert.equal(isNewYearsDay(Date.parse('2027-01-02T00:00:00+08:00')), false)
+}))
+
+test('units that have run out are not shown', () => inZone('Asia/Manila', () => {
+  const t = Date.parse('2027-01-01T00:00:00+08:00')
+  const at = (left: number) => { const c = countdown(t - left * 1000); return [digits(c), brief(c), spoken(c).replace(' until 2027', '')] }
+  assert.deepEqual(at(86400), ['01:00:00:00', '1d 00:00:00', '1 day'])
+  assert.deepEqual(at(86399), ['23:59:59', '23:59:59', '23 hours, 59 minutes and 59 seconds'])
+  assert.deepEqual(at(10812), ['03:00:12', '03:00:12', '3 hours and 12 seconds'])
+  assert.deepEqual(at(3600), ['01:00:00', '01:00:00', '1 hour'])
+  assert.deepEqual(at(3599), ['59:59', '59:59', '59 minutes and 59 seconds'])
+  assert.deepEqual(at(60), ['01:00', '01:00', '1 minute'])
+  assert.deepEqual(at(59), ['59', '59s', '59 seconds'])
+  assert.deepEqual(at(1), ['01', '1s', '1 second'])
+  assert.deepEqual(at(0.0004), ['01', '1s', '1 second'])
 }))
